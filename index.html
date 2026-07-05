@@ -892,9 +892,21 @@
 
   // ---------- Telegram config ----------
   const CFG_KEY = "brt_tg_cfg";
-  // 取得済みグループを初期値に（chat_idは秘密ではない／トークンだけ各自入力 or Worker）
-  const DEFAULT_CFG = { name1:"ベットランクツアーズ予約共有✈️", chat1:"-4203641071", name2:"７月", chat2:"-5129807031" };
-  function getCfg(){ let c={}; try{ c = JSON.parse(localStorage.getItem(CFG_KEY) || "{}"); }catch(_){} return Object.assign({}, DEFAULT_CFG, c); }
+  // 全員が設定不要で1タップ送信できるよう Token・グループを埋め込み（各自の端末設定は不要）
+  const DEFAULT_CFG = {
+    token:"8878731564:AAEy4wZVwAXmmgDMkWgL8eBfrXuQ2LJ0YYE",
+    name1:"ベットランクツアーズ予約共有✈️", chat1:"-4203641071",
+    name2:"７月", chat2:"-5129807031"
+  };
+  // 方式B: Cloudflare Worker のURL（設定するとToken非公開に切替）。今は直接送信
+  const WORKER_URL = "";
+  // 保存済みの「空でない」値だけが既定を上書き（既定Token/chat_idは常に有効）
+  function getCfg(){
+    let c={}; try{ c = JSON.parse(localStorage.getItem(CFG_KEY) || "{}"); }catch(_){}
+    const out = Object.assign({}, DEFAULT_CFG);
+    for(const k in c){ if(c[k]) out[k] = c[k]; }
+    return out;
+  }
   function applyCfgToUI(){
     const c = getCfg();
     $("cfgToken").value = c.token || ""; $("cfgName1").value = c.name1 || ""; $("cfgChat1").value = c.chat1 || "";
@@ -918,14 +930,35 @@
     if(!w) toast("コピーしてテレグラムに貼り付けてください");
   }
   async function tgSend(idx){
-    const c = getCfg(), token = c.token, chat = c["chat"+idx], name = c["name"+idx] || ("グループ"+idx);
+    const c = getCfg(), name = c["name"+idx] || ("グループ"+idx);
     const text = currentText;
+    const btn = $("tg"+idx), label = btn.textContent;
+
+    // 方式B: Cloudflare Worker 経由（Tokenはページに出さない）
+    if(WORKER_URL){
+      btn.disabled = true; btn.textContent = "送信中… / 전송 중…";
+      try{
+        const fd = new FormData();
+        fd.append("group", String(idx));
+        fd.append("text", text);
+        passportImgs.forEach((im,i)=> fd.append("photo", im.file, (im.file.name || ("passport"+(i+1)+".jpg"))));
+        const r = await fetch(WORKER_URL, { method:"POST", body:fd });
+        const j = await r.json();
+        if(!j.ok) throw new Error(j.error || "send failed");
+        toast(name + " に送信しました ✓ / 전송 완료");
+      }catch(e){
+        toast("送信に失敗しました / 전송 실패：" + (e.message||""));
+      }finally{ btn.disabled = false; btn.textContent = label; }
+      return;
+    }
+
+    // 方式A / フォールバック（Token直接 or テレグラムを開く）
+    const token = c.token, chat = c["chat"+idx];
     if(!token || !chat){
       openShare(text);
       if(passportImgs.length) toast("テレグラムを開きました（写真は手動で添付してください）");
       return;
     }
-    const btn = $("tg"+idx), label = btn.textContent;
     btn.disabled = true; btn.textContent = "送信中…";
     try{
       const r = await fetch("https://api.telegram.org/bot"+token+"/sendMessage", {
