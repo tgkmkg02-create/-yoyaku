@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<title>予約確認ジェネレーター｜ベットランクツアーズ</title>
+</head>
+<body>
+
+<style>
+  :root{
+    --ground:#F4F5F2;
+    --panel:#FFFFFF;
+    --ink:#17211C;
+    --ink-soft:#58635C;
+    --ink-faint:#8A938C;
+    --line:#E3E6E0;
+    --line-strong:#CBD1C9;
+    --accent:#1E5A47;
+    --accent-press:#164236;
+    --accent-soft:#E8F0EC;
+    --brass:#A8843D;
+    --warn:#8A5D12;
+    --warn-bg:#FBF1DC;
+    --warn-line:#E8CE97;
+    --danger:#A5342A;
+    --danger-bg:#F8E3E0;
+    --danger-line:#E8B8B1;
+    --ok:#2E7D5B;
+    --font-sans:-apple-system,"Segoe UI","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic","Meiryo",system-ui,sans-serif;
+    --font-mono:ui-monospace,"SF Mono","Cascadia Code",Consolas,"Courier New",monospace;
+    --radius:12px;
+    --radius-sm:8px;
+    --shadow:0 1px 2px rgba(23,33,28,.04),0 8px 24px -12px rgba(23,33,28,.14);
+  }
+
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    background:var(--ground);
+    color:var(--ink);
+    font-family:var(--font-sans);
+    font-size:15px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  .tnum{font-variant-numeric:tabular-nums}
+
+  /* ---------- Masthead ---------- */
+  .masthead{
+    border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#FBFCFA,#F4F5F2);
+  }
+  .masthead-in{
+    max-width:1200px;margin:0 auto;padding:18px 24px;
+    display:flex;align-items:center;gap:18px;flex-wrap:wrap;
+  }
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .brand-mark{
+    width:38px;height:38px;border-radius:9px;flex:none;
+    background:var(--accent);color:#fff;
+    display:grid;place-items:center;font-weight:700;font-size:18px;
+    letter-spacing:.02em;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);
+  }
+  .brand-name{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);font-weight:600}
+  .brand-title{font-size:18px;font-weight:700;letter-spacing:.01em;line-height:1.2}
+  .masthead-actions{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+
+  /* ---------- Layout ---------- */
+  .workspace{
+    max-width:1200px;margin:0 auto;padding:24px;
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,458px);
+    gap:26px;align-items:start;
+  }
+  @media(max-width:920px){
+    .workspace{grid-template-columns:1fr;gap:20px}
+    .preview-col{position:static !important}
+  }
+
+  .hint{
+    grid-column:1/-1;margin:-6px 0 2px;color:var(--ink-soft);font-size:13.5px;
+  }
+  .hint b{color:var(--ink);font-weight:600}
+
+  /* ---------- Cards ---------- */
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);overflow:hidden;margin-bottom:20px;
+  }
+  .card-head{
+    display:flex;align-items:center;gap:10px;
+    padding:13px 18px;border-bottom:1px solid var(--line);
+    background:#FCFDFB;
+  }
+  .card-num{
+    width:22px;height:22px;border-radius:6px;flex:none;
+    background:var(--accent-soft);color:var(--accent);
+    font-size:12px;font-weight:700;display:grid;place-items:center;
+  }
+  .card-title{font-weight:700;font-size:14.5px;letter-spacing:.01em}
+  .card-body{padding:18px}
+
+  /* ---------- Fields ---------- */
+  .grid{display:grid;gap:14px}
+  .g2{grid-template-columns:1fr 1fr}
+  .g3{grid-template-columns:1fr 1fr 1fr}
+  @media(max-width:560px){.g2,.g3{grid-template-columns:1fr}}
+
+  .field{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .field > label{font-size:12.5px;font-weight:600;color:var(--ink-soft);letter-spacing:.02em}
+  .req::after{content:"必須";margin-left:6px;font-size:10px;font-weight:700;color:var(--accent);
+    background:var(--accent-soft);padding:1px 6px;border-radius:4px;letter-spacing:.04em}
+
+  input[type=text],input[type=date],select,textarea{
+    width:100%;font-family:inherit;font-size:15px;color:var(--ink);
+    background:#fff;border:1px solid var(--line-strong);border-radius:var(--radius-sm);
+    padding:9px 11px;line-height:1.4;transition:border-color .12s,box-shadow .12s;
+  }
+  input:focus,select:focus,textarea:focus{
+    outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);
+  }
+  textarea{resize:vertical;min-height:66px}
+  .suffix-row{display:flex;align-items:center;gap:8px}
+  .suffix-row input{flex:1}
+  .suffix{color:var(--ink-soft);font-size:13.5px;white-space:nowrap}
+  .calc{font-size:12.5px;color:var(--accent);font-weight:600;min-height:1em}
+
+  /* ---------- Guests ---------- */
+  .guest-row{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+  .guest-row .idx{
+    width:24px;height:24px;flex:none;border-radius:50%;background:var(--accent-soft);
+    color:var(--accent);font-size:12px;font-weight:700;display:grid;place-items:center;
+  }
+  .guest-row input{flex:1}
+  .icon-btn{
+    flex:none;width:34px;height:34px;border-radius:8px;border:1px solid var(--line-strong);
+    background:#fff;color:var(--ink-soft);cursor:pointer;font-size:18px;line-height:1;
+    display:grid;place-items:center;transition:.12s;
+  }
+  .icon-btn:hover{border-color:var(--danger-line);color:var(--danger);background:var(--danger-bg)}
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    font-family:inherit;font-size:13.5px;font-weight:600;cursor:pointer;
+    border-radius:8px;padding:9px 15px;border:1px solid var(--line-strong);
+    background:#fff;color:var(--ink);transition:.12s;display:inline-flex;align-items:center;gap:7px;
+  }
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  .btn-ghost{border-color:transparent;background:transparent;color:var(--ink-soft);padding:9px 10px}
+  .btn-ghost:hover{color:var(--accent);background:var(--accent-soft)}
+  .btn-add{
+    width:100%;justify-content:center;border-style:dashed;color:var(--accent);
+    border-color:var(--line-strong);background:#FCFDFB;margin-top:2px;
+  }
+  .btn-add:hover{border-color:var(--accent);background:var(--accent-soft)}
+  .btn-primary{
+    background:var(--accent);color:#fff;border-color:var(--accent);font-size:15px;padding:12px 18px;
+  }
+  .btn-primary:hover{background:var(--accent-press);border-color:var(--accent-press);color:#fff}
+
+  /* ---------- Toggle rows (flights & memo) ---------- */
+  .toggle-row{
+    display:flex;gap:11px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line);
+  }
+  .toggle-row:first-child{border-top:none}
+  .chk{
+    appearance:none;-webkit-appearance:none;flex:none;margin-top:2px;
+    width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line-strong);
+    background:#fff;cursor:pointer;position:relative;transition:.12s;
+  }
+  .chk:checked{background:var(--accent);border-color:var(--accent)}
+  .chk:checked::after{
+    content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;
+    border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg);
+  }
+  .chk:focus-visible{outline:none;box-shadow:0 0 0 3px var(--accent-soft)}
+  .toggle-body{flex:1;min-width:0}
+  .toggle-label{font-size:14px;cursor:pointer;user-select:none}
+  .toggle-sub{margin-top:7px}
+  .toggle-sub.hidden{display:none}
+  .inline-fill{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:13.5px;color:var(--ink-soft)}
+  .inline-fill input{width:auto;flex:1;min-width:120px;padding:6px 9px;font-size:14px}
+
+  .flight-block{border:1px solid var(--line);border-radius:var(--radius-sm);padding:14px;margin-top:12px;background:#FCFDFB}
+  .flight-block.hidden{display:none}
+  .flight-legend{font-size:12.5px;font-weight:700;color:var(--accent);letter-spacing:.06em;margin-bottom:11px}
+
+  /* ---------- Preview ---------- */
+  .preview-col{position:sticky;top:20px;display:flex;flex-direction:column;gap:14px}
+  .checks{display:flex;flex-direction:column;gap:8px}
+  .check{
+    display:flex;gap:9px;align-items:flex-start;padding:10px 12px;border-radius:var(--radius-sm);
+    font-size:13px;line-height:1.5;border:1px solid;
+  }
+  .check .ico{flex:none;font-weight:700;font-size:13px;margin-top:.5px}
+  .check.err{background:var(--danger-bg);border-color:var(--danger-line);color:#5c1a13}
+  .check.err .ico{color:var(--danger)}
+  .check.warn{background:var(--warn-bg);border-color:var(--warn-line);color:#5c400a}
+  .check.warn .ico{color:var(--warn)}
+  .check.ok{background:var(--accent-soft);border-color:#BEDBCE;color:#1a4a3a}
+  .check.ok .ico{color:var(--ok)}
+
+  .msg-card{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  .msg-head{
+    display:flex;align-items:center;gap:8px;padding:11px 16px;border-bottom:1px solid var(--line);
+    background:#FCFDFB;font-size:12px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--ink-soft);font-weight:600;
+  }
+  .msg-head .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .msg-body{
+    padding:18px;white-space:pre-wrap;word-break:break-word;
+    font-size:14px;line-height:1.72;font-variant-numeric:tabular-nums;
+    max-height:52vh;overflow:auto;color:var(--ink);
+  }
+  .msg-body .ph{color:var(--ink-faint)}
+  .copy-wrap{padding:14px 16px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center}
+  .copy-wrap .btn-primary{flex:1;justify-content:center}
+
+  /* ---------- Toast ---------- */
+  .toast{
+    position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);
+    background:var(--ink);color:#fff;padding:11px 20px;border-radius:10px;font-size:14px;font-weight:600;
+    box-shadow:0 12px 32px -8px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:.22s;z-index:50;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  .footnote{grid-column:1/-1;text-align:center;color:var(--ink-faint);font-size:12px;padding:8px 0 4px}
+
+  /* ---------- Passport dropzone ---------- */
+  .dropzone{border:2px dashed var(--line-strong);border-radius:var(--radius-sm);background:#FCFDFB;padding:22px;text-align:center;cursor:pointer;transition:.12s}
+  .dropzone.drag{border-color:var(--accent);background:var(--accent-soft)}
+  .dz-inner{display:flex;flex-direction:column;align-items:center;gap:9px;pointer-events:none}
+  .dz-icon{width:42px;height:42px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:24px;display:grid;place-items:center}
+  .dz-text{font-size:13px;color:var(--ink-soft);line-height:1.55}
+  .dz-text b{color:var(--ink);font-size:14.5px}
+  .thumbs{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .thumb{position:relative;width:92px;height:92px;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:#f0f0f0}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .thumb button{position:absolute;top:4px;right:4px;width:23px;height:23px;border:none;border-radius:50%;background:rgba(23,33,28,.74);color:#fff;font-size:15px;cursor:pointer;display:grid;place-items:center;line-height:1}
+
+  /* ---------- Telegram send ---------- */
+  .send-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+  .send-title{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:7px}
+  .send-title .tg{width:16px;height:16px;border-radius:50%;background:#229ED9;flex:none}
+  .send-btns{display:flex;gap:10px;flex-wrap:wrap}
+  .btn-tg{flex:1;justify-content:center;background:#229ED9;border-color:#229ED9;color:#fff;font-size:14.5px;padding:13px 14px;min-width:132px}
+  .btn-tg:hover{background:#1c86ba;border-color:#1c86ba;color:#fff}
+  .btn-tg:disabled{opacity:.6;cursor:default}
+  .btn-link{margin-top:12px;background:none;border:none;color:var(--ink-soft);font-size:13px;cursor:pointer;font-family:inherit;padding:4px 0}
+  .btn-link:hover{color:var(--accent)}
+  .cfg{margin-top:12px;display:flex;flex-direction:column;gap:11px;border-top:1px solid var(--line);padding-top:13px}
+  .cfg .help{font-size:12px;color:var(--ink-faint);line-height:1.65}
+</style>
+
+<div class="masthead">
+  <div class="masthead-in">
+    <div class="brand">
+      <div class="brand-mark">BR</div>
+      <div>
+        <div class="brand-name">Bet Rank Tours</div>
+        <div class="brand-title">予約確認ジェネレーター</div>
+      </div>
+    </div>
+    <div class="masthead-actions">
+      <button class="btn btn-ghost" id="btnSample">サンプルを読込</button>
+      <button class="btn" id="btnClear">全部クリア</button>
+    </div>
+  </div>
+</div>
+
+<div class="workspace">
+  <p class="hint">項目を埋めると、右側に<b>そのまま送れる確認文</b>が出ます。上の「サンプルを読込」で使い方が分かります。完成したら<b>コピー</b>してLINEに貼るだけ。</p>
+
+  <!-- ===== FORM COLUMN ===== -->
+  <form id="form" class="form-col" autocomplete="off">
+
+    <!-- 1. 基本情報 -->
+    <section class="card">
+      <div class="card-head"><span class="card-num">1</span><span class="card-title">基本情報</span></div>
+      <div class="card-body">
+        <div class="grid g2" style="margin-bottom:16px">
+          <div class="field">
+            <label class="req" for="place">場所（カジノ）</label>
+            <input type="text" id="place" list="dlPlace" placeholder="インスパイア">
+          </div>
+          <div class="field">
+            <label for="grade">会員グレード</label>
+            <input type="text" id="grade" list="dlGrade" placeholder="再来">
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:6px">
+          <label class="req">ゲスト名（パスポート表記）</label>
+        </div>
+        <div id="guests"></div>
+        <button type="button" class="btn btn-add" id="btnAddGuest">＋ ゲストを追加</button>
+
+        <div class="field" style="margin-top:16px">
+          <label for="pickup">送迎</label>
+          <select id="pickup">
+            <option value="必要">必要</option>
+            <option value="不要">不要</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 宿泊 -->
+    <section class="card">
+      <div class="card-head"><span class="card-num">2</span><span class="card-title">宿泊</span></div>
+      <div class="card-body">
+        <div class="grid g2" style="margin-bottom:14px">
+          <div class="field">
+            <label class="req" for="checkin">チェックイン</label>
+            <input type="date" id="checkin">
+          </div>
+          <div class="field">
+            <label class="req" for="checkout">チェックアウト</label>
+            <input type="date" id="checkout">
+            <span class="calc tnum" id="nightsCalc"></span>
+          </div>
+        </div>
+        <div class="grid g2">
+          <div class="field">
+            <label for="rooms">部屋数</label>
+            <input type="text" id="rooms" placeholder="1" inputmode="numeric">
+          </div>
+          <div class="field">
+            <label for="roomtype">部屋タイプ</label>
+            <input type="text" id="roomtype" list="dlRoom" placeholder="デラックスツイン">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. バイイン & プレイ条件 -->
+    <section class="card">
+      <div class="card-head"><span class="card-num">3</span><span class="card-title">バイイン・プレイ条件</span></div>
+      <div class="card-body">
+        <div class="grid g2" style="margin-bottom:14px">
+          <div class="field">
+            <label for="buyin">バイイン金額（1名あたり）</label>
+            <div class="suffix-row">
+              <input type="text" id="buyin" placeholder="100" inputmode="numeric">
+              <span class="suffix">万円</span>
+            </div>
+            <span class="calc tnum" id="buyinCalc"></span>
+          </div>
+          <div class="field">
+            <label for="minbet">ミニマムベット</label>
+            <div class="suffix-row">
+              <input type="text" id="minbet" placeholder="30" inputmode="numeric">
+              <span class="suffix">万₩</span>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="rolling">総ローリング</label>
+          <div class="suffix-row">
+            <input type="text" id="rolling" placeholder="4000" inputmode="numeric">
+            <span class="suffix">万₩</span>
+          </div>
+          <span class="calc tnum" id="rollingCalc"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. フライト -->
+    <section class="card">
+      <div class="card-head"><span class="card-num">4</span><span class="card-title">フライト情報</span></div>
+      <div class="card-body">
+        <label class="toggle-label" style="display:flex;gap:11px;align-items:center;cursor:pointer">
+          <input type="checkbox" class="chk" id="hasOutbound" checked>往路を入力する
+        </label>
+        <div class="flight-block" id="outboundBlock">
+          <div class="flight-legend">往路</div>
+          <div class="grid g2" style="margin-bottom:12px">
+            <div class="field"><label>日付</label><input type="date" id="ob_date"></div>
+            <div class="field"><label>航空会社</label><input type="text" id="ob_airline" list="dlAirline" placeholder="チェジュ航空"></div>
+          </div>
+          <div class="field" style="margin-bottom:12px"><label>便名</label><input type="text" id="ob_flight" placeholder="7C1202便"></div>
+          <div class="grid g3">
+            <div class="field"><label>出発空港</label><input type="text" id="ob_from" list="dlAirport" placeholder="NGO（中部）"></div>
+            <div class="field"><label>出発時刻</label><input type="text" id="ob_dep" placeholder="12:30"></div>
+            <div class="field"><label>到着時刻</label><input type="text" id="ob_arr" placeholder="14:35"></div>
+          </div>
+        </div>
+
+        <label class="toggle-label" style="display:flex;gap:11px;align-items:center;cursor:pointer;margin-top:16px">
+          <input type="checkbox" class="chk" id="hasInbound" checked>復路を入力する
+        </label>
+        <div class="flight-block" id="inboundBlock">
+          <div class="flight-legend">復路</div>
+          <div class="grid g2" style="margin-bottom:12px">
+            <div class="field"><label>日付</label><input type="date" id="ib_date"></div>
+            <div class="field"><label>航空会社</label><input type="text" id="ib_airline" list="dlAirline" placeholder="アシアナ航空"></div>
+          </div>
+          <div class="field" style="margin-bottom:12px"><label>便名</label><input type="text" id="ib_flight" placeholder="OZ124便"></div>
+          <div class="grid g3">
+            <div class="field"><label>出発時刻</label><input type="text" id="ib_dep" placeholder="16:10"></div>
+            <div class="field"><label>到着時刻</label><input type="text" id="ib_arr" placeholder="18:00"></div>
+            <div class="field"><label>到着空港</label><input type="text" id="ib_to" list="dlAirport" placeholder="NGO（中部）"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. メモ -->
+    <section class="card">
+      <div class="card-head"><span class="card-num">5</span><span class="card-title">メモ・ご案内</span></div>
+      <div class="card-body" id="memoBody">
+        <div class="toggle-row">
+          <input type="checkbox" class="chk" id="m_play" checked>
+          <div class="toggle-body"><label class="toggle-label" for="m_play"><span id="m_play_txt">（場所）にてプレイ</span></label></div>
+        </div>
+        <div class="toggle-row">
+          <input type="checkbox" class="chk" id="m_vip" checked>
+          <div class="toggle-body"><label class="toggle-label" for="m_vip"><span id="m_vip_txt">VIPカードの発行をお願いいたします。</span></label></div>
+        </div>
+        <div class="toggle-row">
+          <input type="checkbox" class="chk" id="m_hotel">
+          <div class="toggle-body">
+            <label class="toggle-label" for="m_hotel">ホテル弊社取得済み</label>
+            <div class="toggle-sub" id="m_hotel_sub">
+              <div class="inline-fill">（<input type="text" id="m_hotel_val" placeholder="660,000ウォン">）</div>
+            </div>
+          </div>
+        </div>
+        <div class="toggle-row">
+          <input type="checkbox" class="chk" id="m_flight">
+          <div class="toggle-body">
+            <label class="toggle-label" for="m_flight">フライト弊社取得済み</label>
+            <div class="toggle-sub" id="m_flight_sub">
+              <div class="inline-fill">（<input type="text" id="m_flight_val" placeholder="1,433,600₩">）</div>
+            </div>
+          </div>
+        </div>
+        <div class="toggle-row">
+          <input type="checkbox" class="chk" id="m_settle">
+          <div class="toggle-body">
+            <label class="toggle-label" for="m_settle">現地精算 有</label>
+            <div class="toggle-sub" id="m_settle_sub">
+              <div class="inline-fill">【<input type="text" id="m_settle_val" placeholder="40,000円">お支払いください。】</div>
+            </div>
+          </div>
+        </div>
+        <div class="toggle-row">
+          <input type="checkbox" class="chk" id="m_return" checked>
+          <div class="toggle-body"><label class="toggle-label" for="m_return">VIPカードはチェックアウト時にフロントまでお返しください。</label></div>
+        </div>
+        <div class="toggle-row">
+          <input type="checkbox" class="chk" id="m_seat" checked>
+          <div class="toggle-body"><label class="toggle-label" for="m_seat">フライトのお座席はチェックイン時にご選択をお願いいたします。</label></div>
+        </div>
+        <div class="toggle-row">
+          <input type="checkbox" class="chk" id="m_line" checked>
+          <div class="toggle-body"><label class="toggle-label" for="m_line">グループLINEは弊社で作成いたします。</label></div>
+        </div>
+        <div class="field" style="margin-top:14px">
+          <label for="memoFree">その他メモ（1行ずつ／自由入力）</label>
+          <textarea id="memoFree" placeholder="ここに書いた内容も1行ずつ「・」付きで追加されます"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. パスポート -->
+    <section class="card">
+      <div class="card-head"><span class="card-num">6</span><span class="card-title">パスポート写真（任意）</span></div>
+      <div class="card-body">
+        <div id="dropzone" class="dropzone">
+          <input type="file" id="passportInput" accept="image/*" multiple hidden>
+          <div class="dz-inner">
+            <div class="dz-icon">＋</div>
+            <div class="dz-text"><b>タップして撮影／写真を選択</b><br><span>画像の貼り付け（ペースト）・ドラッグ＆ドロップも可</span></div>
+          </div>
+        </div>
+        <div id="thumbs" class="thumbs"></div>
+      </div>
+    </section>
+  </form>
+
+  <!-- ===== PREVIEW COLUMN ===== -->
+  <div class="preview-col">
+    <div class="checks" id="checks"></div>
+    <div class="msg-card">
+      <div class="msg-head"><span class="dot"></span>送信メッセージ プレビュー</div>
+      <div class="msg-body" id="preview"></div>
+      <div class="copy-wrap">
+        <button type="button" class="btn btn-primary" id="btnCopy">コピーする</button>
+      </div>
+    </div>
+
+    <div class="send-card">
+      <div class="send-title"><span class="tg"></span>テレグラムに送信</div>
+      <div class="send-btns">
+        <button type="button" class="btn btn-tg" id="tg1">グループ①へ送信</button>
+        <button type="button" class="btn btn-tg" id="tg2">グループ②へ送信</button>
+      </div>
+      <button type="button" class="btn-link" id="cfgToggle">⚙ 送信設定（Bot・グループ）</button>
+      <div class="cfg" id="cfgPanel" hidden>
+        <div class="field"><label for="cfgToken">Bot Token</label><input type="text" id="cfgToken" placeholder="123456789:AA...（BotFatherで取得）"></div>
+        <div class="grid g2">
+          <div class="field"><label for="cfgName1">グループ①の名前</label><input type="text" id="cfgName1" placeholder="例：手配チーム"></div>
+          <div class="field"><label for="cfgChat1">グループ① chat_id</label><input type="text" id="cfgChat1" placeholder="-100xxxxxxxxxx"></div>
+        </div>
+        <div class="grid g2">
+          <div class="field"><label for="cfgName2">グループ②の名前</label><input type="text" id="cfgName2" placeholder="例：現地スタッフ"></div>
+          <div class="field"><label for="cfgChat2">グループ② chat_id</label><input type="text" id="cfgChat2" placeholder="-100xxxxxxxxxx"></div>
+        </div>
+        <button type="button" class="btn btn-primary" id="cfgSave" style="font-size:14px;padding:10px">設定を保存</button>
+        <div class="help">未設定でもボタンでテレグラムが開き、送信先を選んで送れます（写真は手動で添付）。ボタン1つで指定の2グループへ自動投稿＋パスポート写真の自動添付をするには、Botの Token と各グループの chat_id が必要です（設置は GitHub Pages 等）。</div>
+      </div>
+    </div>
+  </div>
+
+  <p class="footnote">Bet Rank Tours · 予約確認ジェネレーター — ブラウザ内で完結。入力内容はどこにも送信されません。</p>
+</div>
+
+<!-- datalists -->
+<datalist id="dlPlace">
+  <option>パラダイスシティ</option><option>インスパイア</option><option>ハイアット</option><option>ウォーカーヒル</option>
+</datalist>
+<datalist id="dlGrade"><option>新規</option><option>再来</option><option>リピーター</option><option>VIP</option></datalist>
+<datalist id="dlRoom">
+  <option>プレミアデラックスキング</option><option>プレミアデラックスツイン</option>
+  <option>デラックスツイン</option><option>デラックスキング</option><option>スタンダードツイン</option>
+  <option>スタンダードキング</option><option>スイート</option><option>コーナースイート</option>
+</datalist>
+<datalist id="dlAirline">
+  <option>チェジュ航空</option><option>アシアナ航空</option><option>大韓航空</option><option>ティーウェイ航空</option>
+  <option>ピーチ・アビエーション</option><option>ジンエアー</option><option>ANA</option><option>JAL</option>
+</datalist>
+<datalist id="dlAirport">
+  <option>NGO（中部）</option><option>KIX（関空）</option><option>NRT（成田）</option><option>HND（羽田）</option>
+  <option>FUK（福岡）</option><option>CTS（新千歳）</option><option>OKA（那覇）</option>
+  <option>ICN（仁川）</option><option>GMP（金浦）</option><option>PUS（釜山）</option>
+</datalist>
+
+<div class="toast" id="toast">コピーしました</div>
+
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const val = id => ($(id) ? $(id).value.trim() : "");
+
+  // ---------- Guests ----------
+  const guestsEl = $("guests");
+  function guestRow(name){
+    const row = document.createElement("div");
+    row.className = "guest-row";
+    row.innerHTML =
+      '<span class="idx"></span>' +
+      '<input type="text" class="guest-name" placeholder="例：MATSUO TARO">' +
+      '<button type="button" class="icon-btn" title="削除">&times;</button>';
+    row.querySelector(".guest-name").value = name || "";
+    row.querySelector(".icon-btn").addEventListener("click", () => {
+      if (guestsEl.querySelectorAll(".guest-row").length > 1) row.remove();
+      else row.querySelector(".guest-name").value = "";
+      render();
+    });
+    return row;
+  }
+  function addGuest(name){ guestsEl.appendChild(guestRow(name)); }
+  function guestNames(){
+    return Array.from(guestsEl.querySelectorAll(".guest-name")).map(i => i.value.trim());
+  }
+  function reindexGuests(){
+    guestsEl.querySelectorAll(".guest-row .idx").forEach((el,i)=> el.textContent = i+1);
+  }
+  $("btnAddGuest").addEventListener("click", () => { addGuest(""); reindexGuests(); render(); });
+
+  // ---------- Helpers ----------
+  function parseDate(v){
+    if(!v) return null;
+    const p = v.split("-");
+    if(p.length !== 3) return null;
+    return { y:+p[0], m:+p[1], d:+p[2], t:new Date(+p[0], +p[1]-1, +p[2]).getTime() };
+  }
+  function fmtDate(o){ return o ? (o.m + "月" + o.d + "日") : ""; }
+  function num(v){ const n = parseInt(String(v).replace(/[^0-9]/g,""),10); return isNaN(n) ? null : n; }
+  function comma(n){ return n==null ? "" : n.toLocaleString("en-US"); }
+
+  function whoPhrase(count){
+    if(count >= 3) return "皆様";
+    if(count === 2) return "お二人とも";
+    return "";
+  }
+
+  // ---------- Live calc labels ----------
+  function updateCalcs(){
+    const ci = parseDate(val("checkin")), co = parseDate(val("checkout"));
+    if(ci && co && co.t > ci.t){
+      const nights = Math.round((co.t - ci.t)/86400000);
+      $("nightsCalc").textContent = nights + "泊" + (nights+1) + "日";
+    } else $("nightsCalc").textContent = "";
+
+    const bi = num(val("buyin")), gc = guestsEl.querySelectorAll(".guest-row").length;
+    $("buyinCalc").textContent = (bi!=null) ? ("×" + gc + "名　合計 " + comma(bi*gc) + "万円") : "";
+
+    const rl = num(val("rolling"));
+    $("rollingCalc").textContent = (rl!=null) ? (comma(rl) + "万₩") : "";
+  }
+
+  // ---------- Flight text ----------
+  function flightText(pfx, label){
+    const on = $(pfx==="ob_" ? "hasOutbound":"hasInbound").checked;
+    if(!on) return null;
+    const date=val(pfx+"date"), air=val(pfx+"airline"), fl=val(pfx+"flight"),
+          from=val(pfx+"from"), to=val(pfx+"to"), dep=val(pfx+"dep"), arr=val(pfx+"arr");
+    if(!date && !air && !fl && !from && !to && !dep && !arr) return null;
+    const d = parseDate(date);
+    let s = "　" + label + (d ? ("　" + fmtDate(d)) : "") + "\n";
+    if(air || fl) s += "　　" + [air, fl].filter(Boolean).join(" ") + "\n";
+    const depPart = [from, dep].filter(Boolean).join(" ");
+    const arrPart = [to, arr].filter(Boolean).join(" ");
+    if(depPart || arrPart){
+      s += "　　" + [depPart, arrPart].filter(Boolean).join(" − ");
+    }
+    return s.replace(/\n$/, "");
+  }
+
+  // ---------- Build message ----------
+  function build(){
+    const names = guestNames().filter(Boolean);
+    const gcount = guestsEl.querySelectorAll(".guest-row").length;
+    const place = val("place") || "（場所未入力）";
+
+    const ci = parseDate(val("checkin")), co = parseDate(val("checkout"));
+    let stay = "";
+    if(ci && co && co.t > ci.t){
+      const nights = Math.round((co.t - ci.t)/86400000);
+      const endStr = (ci.m === co.m) ? (co.d + "日") : (co.m + "月" + co.d + "日");
+      stay = fmtDate(ci) + "〜" + endStr + "（" + nights + "泊" + (nights+1) + "日）";
+    } else if(ci){ stay = fmtDate(ci) + "〜"; }
+
+    const nameLine = names.length ? (names.join("、") + " 様")
+                                  : '<span class="ph">（ゲスト名未入力）</span>';
+
+    const bi = num(val("buyin"));
+    let buyinLine = "";
+    if(bi != null){
+      buyinLine = bi + "万円";
+      if(gcount > 1) buyinLine += " ×" + gcount + "　合計 " + comma(bi*gcount) + "万円";
+    }
+
+    // Header block
+    const L = [];
+    L.push("【ご予約確認】");
+    L.push("");
+    L.push("場所：" + place);
+    L.push("");
+    L.push("1. ゲスト名：" + nameLine);
+    L.push("2. 宿泊日：" + (stay || '<span class="ph">（未入力）</span>'));
+    L.push("3. 部屋数：" + (val("rooms") || '<span class="ph">（未入力）</span>'));
+    L.push("4. 部屋タイプ：" + (val("roomtype") || '<span class="ph">（未入力）</span>'));
+    L.push("5. 送迎：" + val("pickup"));
+    L.push("6. バイイン金額：" + (buyinLine || '<span class="ph">（未入力）</span>'));
+    L.push("7. 会員グレード：" + (val("grade") || '<span class="ph">（未入力）</span>'));
+
+    const ob = flightText("ob_","往路"), ib = flightText("ib_","復路");
+    if(ob || ib){
+      L.push("8. フライト情報：");
+      if(ob) L.push(ob);
+      if(ib) L.push(ib);
+    } else {
+      L.push('8. フライト情報：<span class="ph">（未入力）</span>');
+    }
+
+    // Play conditions
+    const minbet = num(val("minbet")), rolling = num(val("rolling"));
+    const play = [];
+    if(bi != null) play.push("・" + bi + "万円バイイン");
+    if(minbet != null) play.push("・ミニマムベット " + comma(minbet) + "万₩");
+    if(rolling != null) play.push("・総ローリング " + comma(rolling) + "万₩");
+    if(play.length){
+      L.push(""); L.push("【プレイ条件】");
+      play.forEach(p => L.push(p));
+    }
+
+    // Memo
+    const memo = [];
+    if($("m_play").checked) memo.push("・" + place + "にてプレイ");
+    if($("m_vip").checked){
+      const who = whoPhrase(gcount);
+      memo.push("・" + who + "VIPカードの発行をお願いいたします。");
+    }
+    if($("m_hotel").checked) memo.push("・ホテル弊社取得済み（" + (val("m_hotel_val")||"　　　") + "）");
+    if($("m_flight").checked) memo.push("・フライト弊社取得済み（" + (val("m_flight_val")||"　　　") + "）");
+    if($("m_settle").checked) memo.push("・現地精算 有【" + (val("m_settle_val")||"　　　") + "お支払いください。】");
+    if($("m_return").checked) memo.push("・VIPカードはチェックアウト時はフロントまでお返しください。");
+    if($("m_seat").checked) memo.push("・フライトのお座席はチェックイン時にご選択をお願いいたします。");
+    if($("m_line").checked) memo.push("・グループLINEは弊社で作成いたします。");
+    val("memoFree").split("\n").map(s=>s.trim()).filter(Boolean).forEach(s=>{
+      memo.push(s.startsWith("・") ? s : ("・" + s));
+    });
+    if(memo.length){ L.push(""); L.push("【メモ】"); memo.forEach(m => L.push(m)); }
+
+    return L.join("\n");
+  }
+
+  // ---------- Validation ----------
+  function validate(){
+    const out = [];
+    const names = guestNames();
+    const filled = names.filter(Boolean);
+    const gcount = names.length;
+    const roomtype = val("roomtype");
+
+    if(filled.length === 0){
+      out.push({lv:"err", msg:"ゲスト名が1名も入っていません。"});
+    } else if(filled.length < gcount){
+      const missing = [];
+      names.forEach((n,i)=>{ if(!n) missing.push("ゲスト"+(i+1)); });
+      out.push({lv:"err", msg:missing.join("・") + " の氏名が未入力です。VIPカード発行・搭乗者名義に必要です。"});
+    }
+
+    if(/ツイン|twin/i.test(roomtype) && gcount === 1){
+      out.push({lv:"warn", msg:"ツインルームですが、ゲストが1名です。人数か部屋タイプをご確認ください。"});
+    }
+    if(/シングル|single/i.test(roomtype) && gcount >= 2){
+      out.push({lv:"warn", msg:"シングルルームですが、ゲストが" + gcount + "名です。"});
+    }
+
+    const ci = parseDate(val("checkin")), co = parseDate(val("checkout"));
+    if(ci && co && co.t <= ci.t){
+      out.push({lv:"err", msg:"チェックアウト日がチェックイン日より前（または同日）です。"});
+    }
+    if(!ci || !co){
+      out.push({lv:"warn", msg:"宿泊日（チェックイン・アウト）が未入力です。"});
+    }
+
+    // flight date sanity vs stay
+    if($("hasOutbound").checked){
+      const od = parseDate(val("ob_date"));
+      if(ci && od && od.t !== ci.t) out.push({lv:"warn", msg:"往路の日付とチェックイン日が一致していません。"});
+    }
+    if($("hasInbound").checked){
+      const id = parseDate(val("ib_date"));
+      if(co && id && id.t !== co.t) out.push({lv:"warn", msg:"復路の日付とチェックアウト日が一致していません。"});
+    }
+
+    if(num(val("buyin")) == null) out.push({lv:"warn", msg:"バイイン金額が未入力です。"});
+    if(!val("place")) out.push({lv:"warn", msg:"場所（カジノ）が未入力です。"});
+
+    if($("m_settle").checked && !val("m_settle_val")) out.push({lv:"warn", msg:"現地精算にチェックが入っていますが、金額が空欄です。"});
+    if($("m_hotel").checked && !val("m_hotel_val")) out.push({lv:"warn", msg:"ホテル取得済みの金額が空欄です。"});
+    if($("m_flight").checked && !val("m_flight_val")) out.push({lv:"warn", msg:"フライト取得済みの金額が空欄です。"});
+
+    if(out.length === 0) out.push({lv:"ok", msg:"入力に問題は見つかりませんでした。このまま送れます。"});
+    return out;
+  }
+
+  // ---------- Render ----------
+  let currentText = "";
+  function render(){
+    reindexGuests();
+    updateCalcs();
+
+    // memo dynamic labels
+    $("m_play_txt").textContent = (val("place")||"（場所）") + "にてプレイ";
+    const who = whoPhrase(guestsEl.querySelectorAll(".guest-row").length);
+    $("m_vip_txt").textContent = who + "VIPカードの発行をお願いいたします。";
+
+    // toggle sub visibility
+    ["hotel","flight","settle"].forEach(k=>{
+      $("m_"+k+"_sub").classList.toggle("hidden", !$("m_"+k).checked);
+    });
+    $("outboundBlock").classList.toggle("hidden", !$("hasOutbound").checked);
+    $("inboundBlock").classList.toggle("hidden", !$("hasInbound").checked);
+
+    const html = build();
+    currentText = html.replace(/<span class="ph">(.*?)<\/span>/g, "$1");
+    $("preview").innerHTML = html;
+
+    const checks = validate();
+    $("checks").innerHTML = checks.map(c=>{
+      const ico = c.lv==="err" ? "!" : (c.lv==="warn" ? "▲" : "✓");
+      return '<div class="check '+c.lv+'"><span class="ico">'+ico+'</span><span>'+c.msg+'</span></div>';
+    }).join("");
+  }
+
+  // ---------- Copy ----------
+  function toast(msg){
+    const t = $("toast"); t.textContent = msg; t.classList.add("show");
+    setTimeout(()=>t.classList.remove("show"), 1600);
+  }
+  $("btnCopy").addEventListener("click", async ()=>{
+    try{
+      await navigator.clipboard.writeText(currentText);
+      toast("コピーしました");
+    }catch(e){
+      const ta = document.createElement("textarea");
+      ta.value = currentText; document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); toast("コピーしました"); }
+      catch(_){ toast("コピーできませんでした"); }
+      document.body.removeChild(ta);
+    }
+  });
+
+  // ---------- Sample / Clear ----------
+  function setFlights(on){ $("hasOutbound").checked=on; $("hasInbound").checked=on; }
+
+  function loadSample(){
+    clearAll(true);
+    $("place").value = "インスパイア";
+    $("grade").value = "再来";
+    guestsEl.innerHTML = "";
+    addGuest("MATSUO TARO"); addGuest("");   // 2人目 未入力 → 検証が拾う
+    $("pickup").value = "必要";
+    $("checkin").value = "2026-07-17";
+    $("checkout").value = "2026-07-19";
+    $("rooms").value = "1";
+    $("roomtype").value = "デラックスツイン";
+    $("buyin").value = "100";
+    $("minbet").value = "30";
+    $("rolling").value = "4000";
+    // outbound
+    $("ob_date").value="2026-07-17"; $("ob_airline").value="チェジュ航空"; $("ob_flight").value="7C1202便";
+    $("ob_from").value="NGO（中部）"; $("ob_dep").value="12:30"; $("ob_arr").value="14:35";
+    // inbound
+    $("ib_date").value="2026-07-19"; $("ib_airline").value="アシアナ航空"; $("ib_flight").value="OZ124便";
+    $("ib_dep").value="16:10"; $("ib_arr").value="18:00"; $("ib_to").value="NGO（中部）";
+    // memo
+    ["m_play","m_vip","m_return","m_seat","m_line","m_hotel","m_flight","m_settle"].forEach(id=>$(id).checked=true);
+    $("m_hotel_val").value="660,000ウォン";
+    $("m_flight_val").value="1,433,600₩";
+    $("m_settle_val").value="40,000円";
+    render();
+  }
+
+  function clearAll(silent){
+    $("form").reset();
+    guestsEl.innerHTML = ""; addGuest("");
+    $("place").value=""; $("pickup").value="必要";
+    ["m_play","m_vip","m_return","m_seat","m_line"].forEach(id=>$(id).checked=true);
+    ["m_hotel","m_flight","m_settle"].forEach(id=>$(id).checked=false);
+    setFlights(true);
+    if(!silent) render();
+  }
+
+  $("btnSample").addEventListener("click", loadSample);
+  $("btnClear").addEventListener("click", ()=>clearAll(false));
+
+  // ---------- Wire up ----------
+  $("form").addEventListener("input", render);
+  $("form").addEventListener("change", render);
+
+  // ---------- Passport images ----------
+  const passportImgs = [];
+  const dz = $("dropzone"), fileInput = $("passportInput"), thumbsEl = $("thumbs");
+  function addImage(file){
+    if(!file || !file.type || file.type.indexOf("image") !== 0) return;
+    passportImgs.push({ file, url: URL.createObjectURL(file) });
+    renderThumbs();
+  }
+  function renderThumbs(){
+    thumbsEl.innerHTML = "";
+    passportImgs.forEach((im, i) => {
+      const d = document.createElement("div");
+      d.className = "thumb";
+      d.innerHTML = '<img alt="パスポート'+(i+1)+'"><button type="button" title="削除">&times;</button>';
+      d.querySelector("img").src = im.url;
+      d.querySelector("button").addEventListener("click", () => {
+        URL.revokeObjectURL(im.url); passportImgs.splice(i, 1); renderThumbs();
+      });
+      thumbsEl.appendChild(d);
+    });
+  }
+  dz.addEventListener("click", () => fileInput.click());
+  fileInput.addEventListener("change", e => { Array.from(e.target.files || []).forEach(addImage); fileInput.value = ""; });
+  ["dragover","dragenter"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add("drag"); }));
+  ["dragleave"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove("drag"); }));
+  dz.addEventListener("drop", e => { e.preventDefault(); dz.classList.remove("drag"); Array.from(e.dataTransfer.files || []).forEach(addImage); });
+  document.addEventListener("paste", e => {
+    const items = (e.clipboardData || {}).items || [];
+    let got = false;
+    for(const it of items){ if(it.type && it.type.indexOf("image") === 0){ const f = it.getAsFile(); if(f){ addImage(f); got = true; } } }
+    if(got) e.preventDefault();
+  });
+
+  // ---------- Telegram config ----------
+  const CFG_KEY = "brt_tg_cfg";
+  function getCfg(){ try{ return JSON.parse(localStorage.getItem(CFG_KEY) || "{}"); }catch(_){ return {}; } }
+  function applyCfgToUI(){
+    const c = getCfg();
+    $("cfgToken").value = c.token || ""; $("cfgName1").value = c.name1 || ""; $("cfgChat1").value = c.chat1 || "";
+    $("cfgName2").value = c.name2 || ""; $("cfgChat2").value = c.chat2 || "";
+    $("tg1").textContent = (c.name1 || "グループ①") + "へ送信";
+    $("tg2").textContent = (c.name2 || "グループ②") + "へ送信";
+  }
+  $("cfgToggle").addEventListener("click", () => { $("cfgPanel").hidden = !$("cfgPanel").hidden; });
+  $("cfgSave").addEventListener("click", () => {
+    const c = {
+      token:$("cfgToken").value.trim(), name1:$("cfgName1").value.trim(), chat1:$("cfgChat1").value.trim(),
+      name2:$("cfgName2").value.trim(), chat2:$("cfgChat2").value.trim()
+    };
+    try{ localStorage.setItem(CFG_KEY, JSON.stringify(c)); }catch(_){}
+    applyCfgToUI(); $("cfgPanel").hidden = true; toast("設定を保存しました");
+  });
+
+  // ---------- Telegram send ----------
+  function openShare(text){
+    const w = window.open("https://t.me/share/url?url=&text=" + encodeURIComponent(text), "_blank");
+    if(!w) toast("コピーしてテレグラムに貼り付けてください");
+  }
+  async function tgSend(idx){
+    const c = getCfg(), token = c.token, chat = c["chat"+idx], name = c["name"+idx] || ("グループ"+idx);
+    const text = currentText;
+    if(!token || !chat){
+      openShare(text);
+      if(passportImgs.length) toast("テレグラムを開きました（写真は手動で添付してください）");
+      return;
+    }
+    const btn = $("tg"+idx), label = btn.textContent;
+    btn.disabled = true; btn.textContent = "送信中…";
+    try{
+      const r = await fetch("https://api.telegram.org/bot"+token+"/sendMessage", {
+        method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ chat_id:chat, text })
+      });
+      const j = await r.json();
+      if(!j.ok) throw new Error(j.description || "送信エラー");
+      for(const im of passportImgs){
+        const fd = new FormData(); fd.append("chat_id", chat); fd.append("photo", im.file);
+        const rp = await fetch("https://api.telegram.org/bot"+token+"/sendPhoto", { method:"POST", body:fd });
+        const jp = await rp.json();
+        if(!jp.ok) throw new Error(jp.description || "写真送信エラー");
+      }
+      toast(name + "に送信しました ✓");
+    }catch(e){
+      toast("この環境では自動送信できません。テレグラムを開きます");
+      openShare(text);
+    }finally{ btn.disabled = false; btn.textContent = label; }
+  }
+  $("tg1").addEventListener("click", () => tgSend(1));
+  $("tg2").addEventListener("click", () => tgSend(2));
+
+  // init
+  addGuest("");
+  applyCfgToUI();
+  render();
+})();
+</script>
+
+</body>
+</html>
