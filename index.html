@@ -112,6 +112,12 @@
   .field > label{font-size:12.5px;font-weight:600;color:var(--ink-soft);letter-spacing:.02em}
   .req::after{content:"必須";margin-left:6px;font-size:10px;font-weight:700;color:var(--accent);
     background:var(--accent-soft);padding:1px 6px;border-radius:4px;letter-spacing:.04em}
+  /* Korean secondary labels */
+  .ko{display:block;font-weight:400;font-size:11px;line-height:1.35;color:var(--ink-faint);letter-spacing:0;margin-top:2px}
+  .card-title .ko{display:inline;margin-left:7px;font-size:11.5px;color:var(--ink-faint);font-weight:500}
+  .brand-title .ko{margin-top:0}
+  .ko-i{color:var(--ink-faint);font-weight:400;font-size:.82em;margin-left:5px}
+  .toggle-label .ko{margin-top:3px}
 
   input[type=text],input[type=date],select,textarea{
     width:100%;font-family:inherit;font-size:15px;color:var(--ink);
@@ -263,45 +269,45 @@
       <div class="brand-mark">BR</div>
       <div>
         <div class="brand-name">Bet Rank Tours</div>
-        <div class="brand-title">予約確認ジェネレーター</div>
+        <div class="brand-title">予約確認ジェネレーター<span class="ko">예약 확인 생성기</span></div>
       </div>
     </div>
     <div class="masthead-actions">
-      <button class="btn btn-ghost" id="btnSample">サンプルを読込</button>
-      <button class="btn" id="btnClear">全部クリア</button>
+      <button class="btn btn-ghost" id="btnSample">サンプルを読込<span class="ko-i">샘플</span></button>
+      <button class="btn" id="btnClear">全部クリア<span class="ko-i">전체 지우기</span></button>
     </div>
   </div>
 </div>
 
 <div class="workspace">
-  <p class="hint">項目を埋めると、右側に<b>そのまま送れる確認文</b>が出ます。上の「サンプルを読込」で使い方が分かります。完成したら<b>コピー</b>してLINEに貼るだけ。</p>
+  <p class="hint">項目を埋めると、右側に<b>そのまま送れる確認文</b>が出ます。上の「サンプルを読込」で使い方が分かります。完成したら<b>コピー</b>してLINEに貼るだけ。<span class="ko">항목을 입력하면 오른쪽에 그대로 보낼 수 있는 확인문이 생성됩니다. 완성되면 복사 또는 텔레그램 전송 버튼을 누르세요.</span></p>
 
   <!-- ===== FORM COLUMN ===== -->
   <form id="form" class="form-col" autocomplete="off">
 
     <!-- 1. 基本情報 -->
     <section class="card">
-      <div class="card-head"><span class="card-num">1</span><span class="card-title">基本情報</span></div>
+      <div class="card-head"><span class="card-num">1</span><span class="card-title">基本情報<span class="ko">기본 정보</span></span></div>
       <div class="card-body">
         <div class="grid g2" style="margin-bottom:16px">
           <div class="field">
-            <label class="req" for="place">場所（カジノ）</label>
+            <label class="req" for="place">場所（カジノ）<span class="ko">장소 (카지노)</span></label>
             <input type="text" id="place" list="dlPlace" placeholder="インスパイア">
           </div>
           <div class="field">
-            <label for="grade">会員グレード</label>
+            <label for="grade">会員グレード<span class="ko">회원 등급</span></label>
             <input type="text" id="grade" list="dlGrade" placeholder="再来">
           </div>
         </div>
 
         <div class="field" style="margin-bottom:6px">
-          <label class="req">ゲスト名（パスポート表記）</label>
+          <label class="req">ゲスト名（パスポート表記）<span class="ko">게스트 이름 (여권 표기)</span></label>
         </div>
         <div id="guests"></div>
-        <button type="button" class="btn btn-add" id="btnAddGuest">＋ ゲストを追加</button>
+        <button type="button" class="btn btn-add" id="btnAddGuest">＋ ゲストを追加<span class="ko-i">게스트 추가</span></button>
 
         <div class="field" style="margin-top:16px">
-          <label for="pickup">送迎</label>
+          <label for="pickup">送迎<span class="ko">픽업 / 샌딩 (송영)</span></label>
           <select id="pickup">
             <option value="必要">必要</option>
             <option value="不要">不要</option>
@@ -312,26 +318,26 @@
 
     <!-- 2. 宿泊 -->
     <section class="card">
-      <div class="card-head"><span class="card-num">2</span><span class="card-title">宿泊</span></div>
+      <div class="card-head"><span class="card-num">2</span><span class="card-title">宿泊<span class="ko">숙박</span></span></div>
       <div class="card-body">
         <div class="grid g2" style="margin-bottom:14px">
           <div class="field">
-            <label class="req" for="checkin">チェックイン</label>
+            <label class="req" for="checkin">チェックイン<span class="ko">체크인</span></label>
             <input type="date" id="checkin">
           </div>
           <div class="field">
-            <label class="req" for="checkout">チェックアウト</label>
+            <label class="req" for="checkout">チェックアウト<span class="ko">체크아웃</span></label>
             <input type="date" id="checkout">
             <span class="calc tnum" id="nightsCalc"></span>
           </div>
         </div>
         <div class="grid g2">
           <div class="field">
-            <label for="rooms">部屋数</label>
+            <label for="rooms">部屋数<span class="ko">객실 수</span></label>
             <input type="text" id="rooms" placeholder="1" inputmode="numeric">
           </div>
           <div class="field">
-            <label for="roomtype">部屋タイプ</label>
+            <label for="roomtype">部屋タイプ<span class="ko">객실 타입</span></label>
             <input type="text" id="roomtype" list="dlRoom" placeholder="デラックスツイン">
           </div>
         </div>
@@ -340,11 +346,11 @@
 
     <!-- 3. バイイン & プレイ条件 -->
     <section class="card">
-      <div class="card-head"><span class="card-num">3</span><span class="card-title">バイイン・プレイ条件</span></div>
+      <div class="card-head"><span class="card-num">3</span><span class="card-title">バイイン・プレイ条件<span class="ko">바이인 · 플레이 조건</span></span></div>
       <div class="card-body">
         <div class="grid g2" style="margin-bottom:14px">
           <div class="field">
-            <label for="buyin">バイイン金額（1名あたり）</label>
+            <label for="buyin">バイイン金額（1名あたり）<span class="ko">바이인 금액 (1인당)</span></label>
             <div class="suffix-row">
               <input type="text" id="buyin" placeholder="100" inputmode="numeric">
               <span class="suffix">万円</span>
@@ -352,7 +358,7 @@
             <span class="calc tnum" id="buyinCalc"></span>
           </div>
           <div class="field">
-            <label for="minbet">ミニマムベット</label>
+            <label for="minbet">ミニマムベット<span class="ko">미니멈 벳</span></label>
             <div class="suffix-row">
               <input type="text" id="minbet" placeholder="30" inputmode="numeric">
               <span class="suffix">万₩</span>
@@ -360,7 +366,7 @@
           </div>
         </div>
         <div class="field">
-          <label for="rolling">総ローリング</label>
+          <label for="rolling">総ローリング<span class="ko">총 롤링</span></label>
           <div class="suffix-row">
             <input type="text" id="rolling" placeholder="4000" inputmode="numeric">
             <span class="suffix">万₩</span>
@@ -372,39 +378,39 @@
 
     <!-- 4. フライト -->
     <section class="card">
-      <div class="card-head"><span class="card-num">4</span><span class="card-title">フライト情報</span></div>
+      <div class="card-head"><span class="card-num">4</span><span class="card-title">フライト情報<span class="ko">항공편 정보</span></span></div>
       <div class="card-body">
         <label class="toggle-label" style="display:flex;gap:11px;align-items:center;cursor:pointer">
-          <input type="checkbox" class="chk" id="hasOutbound" checked>往路を入力する
+          <input type="checkbox" class="chk" id="hasOutbound" checked>往路を入力する<span class="ko-i">가는 편 입력</span>
         </label>
         <div class="flight-block" id="outboundBlock">
-          <div class="flight-legend">往路</div>
+          <div class="flight-legend">往路<span class="ko-i">가는 편</span></div>
           <div class="grid g2" style="margin-bottom:12px">
-            <div class="field"><label>日付</label><input type="date" id="ob_date"></div>
-            <div class="field"><label>航空会社</label><input type="text" id="ob_airline" list="dlAirline" placeholder="チェジュ航空"></div>
+            <div class="field"><label>日付<span class="ko">날짜</span></label><input type="date" id="ob_date"></div>
+            <div class="field"><label>航空会社<span class="ko">항공사</span></label><input type="text" id="ob_airline" list="dlAirline" placeholder="チェジュ航空"></div>
           </div>
-          <div class="field" style="margin-bottom:12px"><label>便名</label><input type="text" id="ob_flight" placeholder="7C1202便"></div>
+          <div class="field" style="margin-bottom:12px"><label>便名<span class="ko">편명</span></label><input type="text" id="ob_flight" placeholder="7C1202便"></div>
           <div class="grid g3">
-            <div class="field"><label>出発空港</label><input type="text" id="ob_from" list="dlAirport" placeholder="NGO（中部）"></div>
-            <div class="field"><label>出発時刻</label><input type="text" id="ob_dep" placeholder="12:30"></div>
-            <div class="field"><label>到着時刻</label><input type="text" id="ob_arr" placeholder="14:35"></div>
+            <div class="field"><label>出発空港<span class="ko">출발 공항</span></label><input type="text" id="ob_from" list="dlAirport" placeholder="NGO（中部）"></div>
+            <div class="field"><label>出発時刻<span class="ko">출발 시각</span></label><input type="text" id="ob_dep" placeholder="12:30"></div>
+            <div class="field"><label>到着時刻<span class="ko">도착 시각</span></label><input type="text" id="ob_arr" placeholder="14:35"></div>
           </div>
         </div>
 
         <label class="toggle-label" style="display:flex;gap:11px;align-items:center;cursor:pointer;margin-top:16px">
-          <input type="checkbox" class="chk" id="hasInbound" checked>復路を入力する
+          <input type="checkbox" class="chk" id="hasInbound" checked>復路を入力する<span class="ko-i">오는 편 입력</span>
         </label>
         <div class="flight-block" id="inboundBlock">
-          <div class="flight-legend">復路</div>
+          <div class="flight-legend">復路<span class="ko-i">오는 편</span></div>
           <div class="grid g2" style="margin-bottom:12px">
-            <div class="field"><label>日付</label><input type="date" id="ib_date"></div>
-            <div class="field"><label>航空会社</label><input type="text" id="ib_airline" list="dlAirline" placeholder="アシアナ航空"></div>
+            <div class="field"><label>日付<span class="ko">날짜</span></label><input type="date" id="ib_date"></div>
+            <div class="field"><label>航空会社<span class="ko">항공사</span></label><input type="text" id="ib_airline" list="dlAirline" placeholder="アシアナ航空"></div>
           </div>
-          <div class="field" style="margin-bottom:12px"><label>便名</label><input type="text" id="ib_flight" placeholder="OZ124便"></div>
+          <div class="field" style="margin-bottom:12px"><label>便名<span class="ko">편명</span></label><input type="text" id="ib_flight" placeholder="OZ124便"></div>
           <div class="grid g3">
-            <div class="field"><label>出発時刻</label><input type="text" id="ib_dep" placeholder="16:10"></div>
-            <div class="field"><label>到着時刻</label><input type="text" id="ib_arr" placeholder="18:00"></div>
-            <div class="field"><label>到着空港</label><input type="text" id="ib_to" list="dlAirport" placeholder="NGO（中部）"></div>
+            <div class="field"><label>出発時刻<span class="ko">출발 시각</span></label><input type="text" id="ib_dep" placeholder="16:10"></div>
+            <div class="field"><label>到着時刻<span class="ko">도착 시각</span></label><input type="text" id="ib_arr" placeholder="18:00"></div>
+            <div class="field"><label>到着空港<span class="ko">도착 공항</span></label><input type="text" id="ib_to" list="dlAirport" placeholder="NGO（中部）"></div>
           </div>
         </div>
       </div>
@@ -412,20 +418,20 @@
 
     <!-- 5. メモ -->
     <section class="card">
-      <div class="card-head"><span class="card-num">5</span><span class="card-title">メモ・ご案内</span></div>
+      <div class="card-head"><span class="card-num">5</span><span class="card-title">メモ・ご案内<span class="ko">메모 · 안내</span></span></div>
       <div class="card-body" id="memoBody">
         <div class="toggle-row">
           <input type="checkbox" class="chk" id="m_play" checked>
-          <div class="toggle-body"><label class="toggle-label" for="m_play"><span id="m_play_txt">（場所）にてプレイ</span></label></div>
+          <div class="toggle-body"><label class="toggle-label" for="m_play"><span id="m_play_txt">（場所）にてプレイ</span><span class="ko">카지노에서 플레이</span></label></div>
         </div>
         <div class="toggle-row">
           <input type="checkbox" class="chk" id="m_vip" checked>
-          <div class="toggle-body"><label class="toggle-label" for="m_vip"><span id="m_vip_txt">VIPカードの発行をお願いいたします。</span></label></div>
+          <div class="toggle-body"><label class="toggle-label" for="m_vip"><span id="m_vip_txt">VIPカードの発行をお願いいたします。</span><span class="ko">VIP 카드 발급 요청</span></label></div>
         </div>
         <div class="toggle-row">
           <input type="checkbox" class="chk" id="m_hotel">
           <div class="toggle-body">
-            <label class="toggle-label" for="m_hotel">ホテル弊社取得済み</label>
+            <label class="toggle-label" for="m_hotel">ホテル弊社取得済み<span class="ko">호텔 당사 확보 완료</span></label>
             <div class="toggle-sub" id="m_hotel_sub">
               <div class="inline-fill">（<input type="text" id="m_hotel_val" placeholder="660,000ウォン">）</div>
             </div>
@@ -434,7 +440,7 @@
         <div class="toggle-row">
           <input type="checkbox" class="chk" id="m_flight">
           <div class="toggle-body">
-            <label class="toggle-label" for="m_flight">フライト弊社取得済み</label>
+            <label class="toggle-label" for="m_flight">フライト弊社取得済み<span class="ko">항공권 당사 확보 완료</span></label>
             <div class="toggle-sub" id="m_flight_sub">
               <div class="inline-fill">（<input type="text" id="m_flight_val" placeholder="1,433,600₩">）</div>
             </div>
@@ -443,7 +449,7 @@
         <div class="toggle-row">
           <input type="checkbox" class="chk" id="m_settle">
           <div class="toggle-body">
-            <label class="toggle-label" for="m_settle">現地精算 有</label>
+            <label class="toggle-label" for="m_settle">現地精算 有<span class="ko">현지 정산 있음</span></label>
             <div class="toggle-sub" id="m_settle_sub">
               <div class="inline-fill">【<input type="text" id="m_settle_val" placeholder="40,000円">お支払いください。】</div>
             </div>
@@ -451,18 +457,18 @@
         </div>
         <div class="toggle-row">
           <input type="checkbox" class="chk" id="m_return" checked>
-          <div class="toggle-body"><label class="toggle-label" for="m_return">VIPカードはチェックアウト時にフロントまでお返しください。</label></div>
+          <div class="toggle-body"><label class="toggle-label" for="m_return">VIPカードはチェックアウト時にフロントまでお返しください。<span class="ko">체크아웃 시 VIP 카드를 프런트에 반납</span></label></div>
         </div>
         <div class="toggle-row">
           <input type="checkbox" class="chk" id="m_seat" checked>
-          <div class="toggle-body"><label class="toggle-label" for="m_seat">フライトのお座席はチェックイン時にご選択をお願いいたします。</label></div>
+          <div class="toggle-body"><label class="toggle-label" for="m_seat">フライトのお座席はチェックイン時にご選択をお願いいたします。<span class="ko">항공 좌석은 체크인 시 선택</span></label></div>
         </div>
         <div class="toggle-row">
           <input type="checkbox" class="chk" id="m_line" checked>
-          <div class="toggle-body"><label class="toggle-label" for="m_line">グループLINEは弊社で作成いたします。</label></div>
+          <div class="toggle-body"><label class="toggle-label" for="m_line">グループLINEは弊社で作成いたします。<span class="ko">그룹 LINE은 당사에서 생성</span></label></div>
         </div>
         <div class="field" style="margin-top:14px">
-          <label for="memoFree">その他メモ（1行ずつ／自由入力）</label>
+          <label for="memoFree">その他メモ（1行ずつ／自由入力）<span class="ko">기타 메모 (한 줄씩 / 자유 입력)</span></label>
           <textarea id="memoFree" placeholder="ここに書いた内容も1行ずつ「・」付きで追加されます"></textarea>
         </div>
       </div>
@@ -470,13 +476,13 @@
 
     <!-- 6. パスポート -->
     <section class="card">
-      <div class="card-head"><span class="card-num">6</span><span class="card-title">パスポート写真（任意）</span></div>
+      <div class="card-head"><span class="card-num">6</span><span class="card-title">パスポート写真（任意）<span class="ko">여권 사진 (선택)</span></span></div>
       <div class="card-body">
         <div id="dropzone" class="dropzone">
           <input type="file" id="passportInput" accept="image/*" multiple hidden>
           <div class="dz-inner">
             <div class="dz-icon">＋</div>
-            <div class="dz-text"><b>タップして撮影／写真を選択</b><br><span>画像の貼り付け（ペースト）・ドラッグ＆ドロップも可</span></div>
+            <div class="dz-text"><b>タップして撮影／写真を選択</b><br><span>画像の貼り付け（ペースト）・ドラッグ＆ドロップも可</span><span class="ko">탭하여 촬영 / 사진 선택 · 붙여넣기 · 드래그 앤 드롭 가능</span></div>
           </div>
         </div>
         <div id="thumbs" class="thumbs"></div>
@@ -488,20 +494,20 @@
   <div class="preview-col">
     <div class="checks" id="checks"></div>
     <div class="msg-card">
-      <div class="msg-head"><span class="dot"></span>送信メッセージ プレビュー</div>
+      <div class="msg-head"><span class="dot"></span>送信メッセージ プレビュー / 전송 메시지 미리보기</div>
       <div class="msg-body" id="preview"></div>
       <div class="copy-wrap">
-        <button type="button" class="btn btn-primary" id="btnCopy">コピーする</button>
+        <button type="button" class="btn btn-primary" id="btnCopy">コピーする<span class="ko-i">복사</span></button>
       </div>
     </div>
 
     <div class="send-card">
-      <div class="send-title"><span class="tg"></span>テレグラムに送信</div>
+      <div class="send-title"><span class="tg"></span>テレグラムに送信 / 텔레그램 전송</div>
       <div class="send-btns">
         <button type="button" class="btn btn-tg" id="tg1">グループ①へ送信</button>
         <button type="button" class="btn btn-tg" id="tg2">グループ②へ送信</button>
       </div>
-      <button type="button" class="btn-link" id="cfgToggle">⚙ 送信設定（Bot・グループ）</button>
+      <button type="button" class="btn-link" id="cfgToggle">⚙ 送信設定（Bot・グループ）/ 전송 설정</button>
       <div class="cfg" id="cfgPanel" hidden>
         <div class="field"><label for="cfgToken">Bot Token</label><input type="text" id="cfgToken" placeholder="123456789:AA...（BotFatherで取得）"></div>
         <div class="grid g2">
@@ -886,13 +892,15 @@
 
   // ---------- Telegram config ----------
   const CFG_KEY = "brt_tg_cfg";
-  function getCfg(){ try{ return JSON.parse(localStorage.getItem(CFG_KEY) || "{}"); }catch(_){ return {}; } }
+  // 取得済みグループを初期値に（chat_idは秘密ではない／トークンだけ各自入力 or Worker）
+  const DEFAULT_CFG = { name1:"ベットランクツアーズ予約共有✈️", chat1:"-4203641071", name2:"７月", chat2:"-5129807031" };
+  function getCfg(){ let c={}; try{ c = JSON.parse(localStorage.getItem(CFG_KEY) || "{}"); }catch(_){} return Object.assign({}, DEFAULT_CFG, c); }
   function applyCfgToUI(){
     const c = getCfg();
     $("cfgToken").value = c.token || ""; $("cfgName1").value = c.name1 || ""; $("cfgChat1").value = c.chat1 || "";
     $("cfgName2").value = c.name2 || ""; $("cfgChat2").value = c.chat2 || "";
-    $("tg1").textContent = (c.name1 || "グループ①") + "へ送信";
-    $("tg2").textContent = (c.name2 || "グループ②") + "へ送信";
+    $("tg1").textContent = (c.name1 || "グループ①") + " へ送信 / 전송";
+    $("tg2").textContent = (c.name2 || "グループ②") + " へ送信 / 전송";
   }
   $("cfgToggle").addEventListener("click", () => { $("cfgPanel").hidden = !$("cfgPanel").hidden; });
   $("cfgSave").addEventListener("click", () => {
